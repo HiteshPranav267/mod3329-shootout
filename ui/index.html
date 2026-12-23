@@ -74,12 +74,15 @@
 <section class="block" id="compare">
   <h2>Which one would you build?</h2>
   <p>Set the clock speed your chip needs. The table shows the smallest version of each design
-     that keeps up. Speed costs area, so the answer can change as you move the slider. These are
-     synthesis results for SKY130 before layout, so real wires would make all of them slower.</p>
+     that keeps up. Speed costs area, so the answer can change as you move the slider. Before
+     layout there are 24 versions of each SKY130 design to pick from. After layout, with real wires
+     and a clock tree, there is one: its fastest version.</p>
   <div class="row">
     <label class="small" for="mhz">Clock needed</label>
     <input type="range" id="mhz" min="25" max="400" step="5" value="200">
     <span id="mhz-out"></span>
+    <label class="small" for="stage">Numbers</label>
+    <select id="stage"><option value="synth">before layout</option><option value="layout">after layout</option></select>
     <label class="small" for="corner">Conditions</label>
     <select id="corner"><option value="4">typical: tt, 25 °C, 1.80 V</option><option value="5">worst: ss, 100 °C, 1.60 V</option></select>
   </div>
@@ -120,6 +123,7 @@
 <script src="app.js"></script>
 <script src="pipeline.js"></script>
 <script src="results.js"></script>
+<script src="layout_results.js"></script>
 <script src="compare.js"></script>
 </body>
 </html>

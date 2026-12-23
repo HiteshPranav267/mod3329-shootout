@@ -1,5 +1,5 @@
-// Compares the synthesized designs. The numbers in SWEEP_RESULTS (ui/results.js) come from
-// Yosys and OpenSTA runs, see syn/. Each line:
+// Compares the designs. SWEEP_RESULTS (ui/results.js) comes from Yosys and OpenSTA runs,
+// LAYOUT_RESULTS (ui/layout_results.js) from finished LibreLane layouts, see syn/. Each line:
 // [method, pipe, clock target ps, area um2, shortest period tt ns, shortest period ss ns]
 
 const LINES = [
@@ -14,7 +14,7 @@ const CHART = { w: 760, h: 340, left: 52, right: 190, top: 12, bottom: 40 };
 // Smallest area of a method that still reaches `mhz`, or null. pipe = 0 means any depth.
 function smallest(method, pipe, mhz, corner) {
   let best = null;
-  for (const r of SWEEP_RESULTS) {
+  for (const r of $("stage").value === "layout" ? LAYOUT_RESULTS : SWEEP_RESULTS) {
     if (r[0] !== method || (pipe && r[1] !== pipe) || r[corner] > 1000 / mhz) continue;
     if (best === null || r[3] < best) best = r[3];
   }
@@ -39,7 +39,7 @@ function drawCompare() {
 
   // chart: for each method, the smallest area at every clock speed
   const { w, h, left, right, top, bottom } = CHART;
-  const maxMhz = Number($("mhz").max), maxArea = 10000;
+  const maxMhz = Number($("mhz").max), maxArea = 12000;
   const X = (f) => left + (w - left - right) * f / maxMhz;
   const Y = (a) => h - bottom - (h - top - bottom) * a / maxArea;
   let svg = "";
@@ -73,4 +73,5 @@ function drawCompare() {
 
 $("mhz").addEventListener("input", drawCompare);
 $("corner").addEventListener("change", drawCompare);
+$("stage").addEventListener("change", drawCompare);
 drawCompare();

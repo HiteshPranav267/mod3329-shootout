@@ -371,7 +371,7 @@ was timed. That gives 24 netlists per design to choose from.
 - Library: SKY130 HD, version 8afc8346. Tools: Yosys 0.62, OpenSTA 2.7.0, LibreLane 3.0.19 image.
 - **tt** is a typical chip at 25 °C and 1.80 V. **ss** is a slow chip at 100 °C and 1.60 V. A real
   product has to meet its clock in the slow case, and it is about half as fast.
-- These are **post-synthesis** numbers. Wires have no delay yet and the clock is ideal.
+- These first numbers are **post-synthesis**. Wires have no delay yet and the clock is ideal.
 
 Run `sh syn/run.sh`, then `cargo run --bin table` in `model/`. The full results are in
 [stage5_table.md](../results/stage5_table.md) and [stage5_sweep.csv](../results/stage5_sweep.csv).
@@ -394,6 +394,30 @@ smallest of each design) went through the exhaustive test again. 0 wrong,
   get plain x mod 3329, cost the most area of all.
 - **Recoding constants matters more than expected.** Writing 5039 as five shifted copies instead
   of using `*` made Barrett 35 to 39% smaller and 22 to 35% faster.
+
+## After layout
+
+Synthesis picks the gates. **Layout** puts them on the chip: place the cells, build the clock
+tree, route the wires, then measure timing again with the real wires. LibreLane does this and
+also checks two things: **DRC** (does the drawing follow the factory's rules?) and **LVS** (does
+the drawing match the netlist?).
+
+LibreLane was given the fastest netlist of each design from the sweep, not the RTL. Its own
+synthesis made a Barrett of 9072 µm² where the sweep's was 5509, so the layouts would have described
+different gates from the ones tested. The clock target was 1.1 times the synthesized period.
+
+**Worked example,** two-stage Barrett: the target was 3.3 ns and the slack −0.20 ns, so the
+shortest period is 3.3 + 0.20 = 3.50 ns, or 286 MHz. Before layout it was 335 MHz. Three things
+cost the difference: wires, the clock not arriving everywhere at once, and the safety margin
+LibreLane adds (0.25 ns plus 5%).
+
+Every design lost between 11 and 21% of its speed. Ranked by best speed, the methods stay in the
+same order. Full table with
+all violations: [stage5_layout.md](../results/stage5_layout.md).
+
+LVS shows the drawing matches the netlist, not that the netlist is right. Layout adds buffers
+and a clock tree, so all 15 final netlists went through every input again. 0 wrong,
+[output](../results/stage5_layout_netlist_check.txt).
 
 ## Two mistakes worth remembering
 

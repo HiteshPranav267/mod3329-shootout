@@ -30,8 +30,9 @@ by ML-KEM (FIPS 203).
 ## Status
 23 Dec 2026
 - Stages 1 to 4 done. Rust and RTL are both exhaustively tested for x = 0 to 11,075,584.
-- Stage 5 done with post-synthesis numbers (SKY130 HD, tt and ss). The netlists behind the table
-  passed the exhaustive test too. Post-layout numbers: not done.
+- Stage 5 done, before and after layout (SKY130 HD, tt and ss), for all 15 designs. The netlists
+  behind both tables passed the exhaustive test. The layouts have 0 DRC, LVS and hold errors, but
+  slew violations remain in the slow corner.
 - Stage 6 (Rattle proof): not done yet: waiting for a Rattle compiler, which needs about 32 GB
   of memory to build. Pinned commit 3237c1496bb7566637d2bacf51c67d8c984d4e56.
   Extra, done: SymbiYosys proof of the Barrett RTL at all three pipeline depths.
