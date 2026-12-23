@@ -71,6 +71,25 @@
   <div id="pipeline"></div>
 </section>
 
+<section class="block" id="breaks">
+  <h2>Break it on purpose</h2>
+  <p>A test that cannot fail proves nothing. Each row is a bug put into a copy of the
+     SystemVerilog, then run through the same exhaustive test. Load the first x that went
+     wrong and look for the line where the bug would bite.</p>
+  <div class="scroll"><table>
+    <tr><th>Bug</th><th>Wrong inputs per broken design</th><th>First wrong x</th><th></th></tr>
+    <tr><td>Barrett multiplies by 5038<small>one less than the right constant</small></td>
+        <td>86,602</td><td>9,777,273<small>gave 3329, not 0</small></td><td><button type="button" data-x="9777273">Load it</button></td></tr>
+    <tr><td>Montgomery forgets the carry<small>from the 16 bits it drops</small></td>
+        <td>nearly all of them</td><td>1<small>gave 1044, not 1</small></td><td><button type="button" data-x="1">Load it</button></td></tr>
+    <tr><td>Montgomery always adds the carry<small>wrong only if the low 16 bits are zero</small></td>
+        <td>170</td><td>0<small>gave 2285, not 0</small></td><td><button type="button" data-x="0">Load it</button></td></tr>
+    <tr><td>Shift and add, fold 3 is one bit narrow<small>16 bits where 17 are needed</small></td>
+        <td>1,402,332</td><td>9,453,316<small>gave 0, not 2285</small></td><td><button type="button" data-x="9453316">Load it</button></td></tr>
+  </table></div>
+  <p>The third one is the reason to try every input: it hides in 170 of 11,075,585.</p>
+</section>
+
 <footer>
   <p>The worked columns and the input check run the Rust model, compiled to WebAssembly. Grey bits are
      the ones a shift throws away. Educational only, not for real security.</p>

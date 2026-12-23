@@ -1,0 +1,15 @@
+caught      reciprocal_one_too_small: range 0 11075585: wrong 259806
+WRONG barrett pipe 1: x = 9777273, valid 1 (want 1), r = 3329, want remainder 0
+caught      carry_forgotten: range 0 11075585: wrong 66452997
+WRONG montgomery pipe 1: x = 1, valid 1 (want 1), r = 1044, want remainder 1
+caught      carry_always_added: range 0 11075585: wrong 1020
+WRONG montgomery pipe 1: x = 0, valid 1 (want 1), r = 2285, want remainder 0
+caught      fold_wire_too_narrow: range 0 11075585: wrong 4206996
+WRONG fold pipe 1: x = 9453316, valid 1 (want 1), r = 0, want remainder 2285
+caught      valid_one_clock_early: range 0 11075585: wrong 30
+WRONG plain pipe 1: x = 0, valid 1 (want 0), r = 0, want remainder 0
+ALL MUTANTS CAUGHT
+
+real	0m46.304s
+user	0m58.026s
+sys	0m8.212s

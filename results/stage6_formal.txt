@@ -1,0 +1,14 @@
+pipe1: 0:00:24 (24) successful proof by k-induction. DONE (PASS, rc=0)
+pipe2: 0:00:15 (15) successful proof by k-induction. DONE (PASS, rc=0)
+pipe3: 0:00:06 (6) successful proof by k-induction. DONE (PASS, rc=0)
+cover1: 0:00:00 (0)  DONE (PASS, rc=0)
+cover3: 0:00:00 (0)  DONE (PASS, rc=0)
+broken: 0:00:00 (0)  DONE (FAIL, rc=2)
+Assert failed in barrett_formal: barrett_formal.sv:43.9-43.33 (_witness_.check_barrett_formal_sv_43_assert_18)
+ALL AS EXPECTED
+
+real	0m31.950s
+user	1m5.755s
+sys	0m1.273s
+
+Tools: SBY v0.72, Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)

@@ -282,3 +282,109 @@ the rest to a tool that does not move registers.
    high bits.*
 
 </details>
+
+# Stage 4: check every input in the RTL
+
+The Rust test says nothing about the SystemVerilog, so the hardware gets its own check.
+All 15 designs (five methods, three pipeline depths) sit side by side in
+[tb/all_reducers.sv](../tb/all_reducers.sv) and see the same x on the same clock. Verilator
+turns them into C++, and [tb/tb_main.cpp](../tb/tb_main.cpp) feeds every x from 0 to 11,075,584.
+
+**What is checked, on every clock:** the valid bit is exactly right (this checks the latency
+too), r is below 3329, and r is the answer for the x that went in PIPE + 1 clock edges ago.
+
+**Small example** of the bookkeeping, for PIPE = 1:
+
+    clock     1     2     3
+    x in      7     8     9
+    past[1]   -     7     8      <- the answer coming out now must belong to this x
+
+Run `sh tb/run_all.sh`. Result: 0 wrong, [full output](../results/stage4_exhaustive.txt).
+It also runs 4 million random clocks with gaps and resets, because the sweep has neither.
+
+**Can the test fail?** `sh tb/mutants.sh` puts five bugs in copies of the RTL, one at a time.
+All five are caught, [full output](../results/stage4_mutants.txt).
+
+| Bug | Wrong results, over all 15 designs |
+|---|---|
+| Barrett constant 5038 instead of 5039 | 259,806 |
+| Montgomery drops the carry | 66,452,997 |
+| Montgomery always adds the carry | 1,020 (170 inputs × 6 Montgomery designs) |
+| Fold 3 one bit too narrow | 4,206,996 |
+| Valid bit one clock early | 30 |
+
+The third bug only shows when the low 16 bits of x are all zero. That is 170 inputs out of
+11 million. A few hundred random tests would probably miss it.
+
+<details><summary>Check yourself: stage 4</summary>
+
+1. Why check the valid bit even when it should be 0?
+   *A result marked valid at the wrong time is as harmful as a wrong result.*
+2. Why add random runs when every x is already covered?
+   *Every value is covered, but not gaps between inputs or a reset in the middle.*
+3. What do the mutants tell you?
+   *That the testbench is able to notice bugs, not that the design has none.*
+
+</details>
+
+# Stage 6: a proof about the Barrett RTL
+
+## The Rattle proof is not done yet
+
+It is waiting for a Rattle compiler, which needs about 32 GB of memory to build. The version
+to use is pinned to commit 3237c1496bb7566637d2bacf51c67d8c984d4e56 of anthropics/rattle.
+No Rattle code has been written, because nothing here could check it.
+
+## What was proved instead, with SymbiYosys
+
+This is an extra, and a different thing. It is a proof about the SystemVerilog, made by a
+solver (Bitwuzla). It is not a Rattle proof and says nothing about the Rust.
+
+**Testing and proving.** A test runs the design on real values. A solver treats the inputs as
+unknowns and searches for any value that breaks the rule. If it can show there is none, the
+rule holds for all of them.
+
+**Saying what "x mod 3329" means without copying the design.** Every x can be written in
+exactly one way as
+
+    x = q × 3329 + rem,   with rem from 0 to 3328
+
+and rem is then the remainder by definition. So the solver picks q and rem, x is built from
+them, and the design must return rem. Small example mod 7: 50 = 7 × 7 + 1, so the design must
+return 1. No `%` and no 5039 appears in the specification.
+
+**What is assumed:** rem < 3329, x ≤ 11,075,584, and one clock of reset at the start.
+
+**What is proved,** for one, two and three pipeline stages: out_valid is right on every
+clock, and when it is 1, r equals rem and is below 3329.
+
+**Why it covers all time, not just a few clocks.** k-induction has two parts. The base case
+checks the first 6 clocks after reset. The induction step says: if the rules held for any 6
+clocks in a row, they hold on the next one. Together they reach every clock, like dominoes.
+
+**Two sanity checks**
+- *Cover:* the solver was asked to reach r = 0 and r = 3328 and did. So the assumptions did not
+  quietly rule everything out.
+- *Broken design:* with 5038 instead of 5039 the same proof fails, on the line that says r is
+  the remainder.
+
+Run `sh formal/run_all.sh`, [output](../results/stage6_formal.txt).
+
+| | Exhaustive test | Proof |
+|---|---|---|
+| Inputs covered | every x | every x |
+| Order, gaps, resets | increasing order, plus random runs | every possible order, gap and reset |
+| Designs | all 15 | the three Barrett ones |
+
+<details><summary>Check yourself: stage 6</summary>
+
+1. Why not write the rule as `r == x % 3329`?
+   *It would be correct too, but the solver would then have to reason about a divider. With
+   q and rem there is only a multiplication, and the rule is the definition itself.*
+2. What would happen if the assumptions contradicted each other?
+   *Everything would pass, since there would be no inputs left to fail. The cover checks
+   guard against that.*
+3. Every x was already tested. What does the proof add?
+   *All sequences: any order of inputs, with gaps and resets anywhere.*
+
+</details>
