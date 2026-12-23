@@ -28,4 +28,6 @@ by ML-KEM (FIPS 203).
 - Educational only, not for real security.
 
 ## Status
-Not started. Next: stage 1.
+Stage 1 done (23 Dec 2026): Rust model of all four methods in `model/`, hand-worked maths in
+`docs/notes.md`, interactive page in `ui/`. Tested on chosen inputs only, not exhaustively.
+Next: stage 2, exhaustive check of every input in Rust.
