@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>t</title><p id="out">loading</p>
+<script src="model.js"></script>
+<script>
+const bytes = Uint8Array.from(atob(MODEL_WASM), c => c.charCodeAt(0));
+WebAssembly.instantiate(bytes).then(({ instance }) => {
+  document.getElementById("out").textContent = "2+3=" + instance.exports.ui_add(2, 3);
+});
+</script>
