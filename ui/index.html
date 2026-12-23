@@ -37,6 +37,17 @@
 <p id="answer" aria-live="polite">Loading the Rust model&hellip;</p>
 <main id="sheet"></main>
 
+<section class="block" id="sweep">
+  <h2>Check every input</h2>
+  <p>Runs all 11,075,585 values of x, from 0 to 3328 × 3328, through the same Rust code in this
+     browser. The bars show how often the final subtraction was needed as x grows: each bar is
+     65,536 values of x, and a full-height bar means every one of them needed it.</p>
+  <button type="button" id="run">Check all of them</button>
+  <progress id="progress" value="0" max="1" hidden></progress>
+  <span id="sweep-status" aria-live="polite"></span>
+  <div class="scroll"><table id="sweep-table" hidden></table></div>
+</section>
+
 <footer>
   <p>Every number here comes from the Rust model, compiled to WebAssembly. Grey bits are
      the ones a shift throws away. Educational only, not for real security.</p>

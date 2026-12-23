@@ -1,0 +1,24 @@
+every x from 0 to 11075584
+
+method                    inputs   wrong   corrected  largest before
+Baseline                11075585       0           0            3328
+Barrett                 11075585       0     2620383            4903
+Montgomery              11075585       0      116446            3388
+Fold                    11075585       0     2551044            4095
+MontgomeryOnePass       11075585       0      282711            3497
+FiveFolds               11075585       0     5593866            6396
+
+largest value on each internal wire, and the bits it needs
+barrett product              55809867776   36
+barrett quotient                    3326   12
+montgomery m * q               218166015   28
+montgomery sum                 229179392   28
+montgomery scaled                4502784   23
+fold 1                           2077296   21
+fold 2                            392197   19
+fold 3                             76193   17
+fold 4                             17134   15
+fold 5                              6396   13
+fold 6                              4095   12
+
+all correct

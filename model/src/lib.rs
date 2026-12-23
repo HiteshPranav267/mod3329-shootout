@@ -8,6 +8,7 @@ pub mod barrett;
 pub mod baseline;
 pub mod fold;
 pub mod montgomery;
+pub mod survey;
 pub mod wasm;
 
 /// The ML-KEM prime (FIPS 203). Also 13 * 256 + 1.

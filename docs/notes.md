@@ -154,3 +154,69 @@ Valid range as built: 0 to 2^24 − 1.
 
 `cargo run --bin build_ui` compiles the same Rust to WebAssembly and saves it in
 `ui/model.js`. The page asks Rust for each intermediate value and only formats it.
+
+<details><summary>Check yourself: stage 1</summary>
+
+1. Why can Barrett's quotient be one too small but never too big?
+   *5039 is 2^24 / 3329 rounded down, so the estimate can only be low. The total error is below 1.*
+2. What does one Montgomery pass return?
+   *x / 2^16 mod 3329. A second pass, after multiplying by 1353, takes the factor out.*
+3. Why can 2^12 be replaced by 767?
+   *4096 − 3329 = 767, so both leave the same remainder.*
+
+</details>
+
+# Stage 2: check every input
+
+Testing a few values can miss a rare mistake. Here x only has 11,075,585 possible values
+(0 to 3328 × 3328), so we can try them all.
+
+**What do we compare against?** Comparing `x % 3329` with `x % 3329` proves nothing. Instead a
+counter runs next to x: 0, 1, 2, ... 3328, 0, 1, ... Going up by one and wrapping at 3329 is
+what "remainder" means, so it is an independent answer.
+
+**Small example, mod 7:**
+
+    x         0 1 2 3 4 5 6 7 8 9
+    counter   0 1 2 3 4 5 6 0 1 2
+
+The one-pass Montgomery result is not x mod 3329, so it is checked against its own promise:
+result × 2^16 must leave the same remainder as x.
+
+**Run it:** `cargo run --release --bin exhaustive`. Output saved in
+[results/stage2_exhaustive.txt](../results/stage2_exhaustive.txt). No wrong answers.
+
+| Method | Inputs needing the final subtraction | Largest value before it |
+|---|---|---|
+| Barrett | 2,620,383 | 4903 |
+| Montgomery, pass 1 | 282,711 | 3497 |
+| Montgomery, pass 2 | 116,446 | 3388 |
+| Shift and add, six folds | 2,551,044 | 4095 |
+| Shift and add, five folds | 5,593,866 | 6396 |
+
+**What it taught us**
+
+- *Five folds are enough.* The hand bound after five folds was 8697, too big for one
+  subtraction. The true largest value for ML-KEM products is 6396, which is below 6658. So the
+  hardware can drop a whole fold. The price is a smaller input range: the first x that breaks
+  five folds is 13,086,299, so this is only safe because x never passes 11,075,584.
+- *Barrett needs its correction more often as x grows.* The error is x × 0.716 / 2^24, so it
+  grows in a straight line. The bars on the page show it.
+- *Wires can be narrower.* The sweep records the largest value on each one. For example the
+  Barrett product needs 36 bits, not the 37 that a full 24-bit x would need.
+
+**Rust used here:** `thread::scope` starts four threads and waits for them all. In C++ you
+would call `join()` on each `std::thread` yourself. `match` on an `enum` must cover every
+case or it does not compile.
+
+<details><summary>Check yourself: stage 2</summary>
+
+1. Why use a counter as the expected answer instead of `x % 3329`?
+   *Otherwise the plain % method would be compared with itself.*
+2. Why is five folds safe here but not for every 24-bit number?
+   *The largest value after five folds is 6396 for x up to 11,075,584, but from 13,086,299 it
+   can reach 6658 or more, where one subtraction is not enough.*
+3. What does the exhaustive Rust test say about the hardware?
+   *Nothing yet. The RTL needs its own check, which is stage 4.*
+
+</details>

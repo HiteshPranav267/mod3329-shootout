@@ -3,7 +3,7 @@
 //! `extern "C"` and `no_mangle` do the same job as extern "C" in C++: they keep the
 //! plain function name so JavaScript can find it.
 
-use crate::{Correction, MAX_PRODUCT, MAX_X, Q, barrett, baseline, fold, montgomery};
+use crate::{Correction, MAX_PRODUCT, MAX_X, Q, barrett, baseline, fold, montgomery, survey};
 
 #[unsafe(no_mangle)]
 pub extern "C" fn ui_const(id: u32) -> u32 {
@@ -77,5 +77,18 @@ pub extern "C" fn ui_fold(x: u32, n: u32, step: u32) -> u64 {
         1 => f.low as u64,
         2 => f.value as u64,
         _ => correction(r.last, step - 10),
+    }
+}
+
+/// Checks from <= x < to with one method. `what` picks the count to return:
+/// 0 = wrong answers, 1 = inputs that needed the final subtraction.
+/// `method` is the position in `survey::METHODS`.
+#[unsafe(no_mangle)]
+pub extern "C" fn ui_check(method: u32, from: u32, to: u32, what: u32) -> u32 {
+    let tally = survey::check_range(survey::METHODS[method as usize], from, to);
+    match what {
+        0 => tally.wrong,
+        1 => tally.corrected,
+        _ => panic!("no count {what}"),
     }
 }

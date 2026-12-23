@@ -149,6 +149,50 @@ function buildBits() {
   });
 }
 
+// ---- check every input ----
+// Order matches METHODS in model/src/survey.rs.
+const SWEEP = [
+  ["Plain %", ""],
+  ["Barrett", ""],
+  ["Montgomery, two passes", "counts the correction in pass 2"],
+  ["Shift and add, six folds", ""],
+  ["Montgomery, one pass", "checked as result × 2<sup>16</sup> = x (mod 3329)"],
+  ["Shift and add, five folds", "enough up to 3328 × 3328, but not for every 24-bit x"],
+];
+const CHUNK = 65536;
+
+async function sweep() {
+  $("run").disabled = true;
+  $("progress").hidden = false;
+  const total = MAX_PRODUCT + 1;
+  const rows = SWEEP.map(() => ({ wrong: 0, corrected: 0, bars: [] }));
+  for (let from = 0; from < total; from += CHUNK) {
+    const to = Math.min(from + CHUNK, total);
+    rows.forEach((row, m) => {
+      row.wrong += rust.ui_check(m, from, to, 0);
+      const corrected = rust.ui_check(m, from, to, 1);
+      row.corrected += corrected;
+      row.bars.push(corrected / (to - from));
+    });
+    $("progress").value = to / total;
+    $("sweep-status").textContent = `${dec(to)} checked`;
+    await new Promise((done) => setTimeout(done)); // let the page redraw
+  }
+  const wrong = rows.reduce((sum, r) => sum + r.wrong, 0);
+  $("sweep-status").textContent = `${dec(total)} inputs checked, ${wrong} wrong answers`;
+  $("sweep-table").innerHTML =
+    "<tr><th>Method</th><th>Wrong</th><th>Needed correction</th><th>How often, from x = 0 to 11,075,584</th></tr>" +
+    rows.map((r, m) => {
+      const bars = r.bars.map((h, i) => `<rect x="${i * 2}" y="${40 - 40 * h}" width="2" height="${40 * h}"/>`).join("");
+      const share = (100 * r.corrected / total).toFixed(1);
+      return `<tr><td>${SWEEP[m][0]}<small>${SWEEP[m][1]}</small></td><td>${r.wrong}</td><td>${dec(r.corrected)}<small>${share}%</small></td>
+        <td><svg class="bars" viewBox="0 0 340 40" preserveAspectRatio="none" fill="#b3201d" role="img" aria-label="${share}% of inputs needed a correction">${bars}</svg></td></tr>`;
+    }).join("");
+  $("sweep-table").hidden = false;
+  $("progress").hidden = true;
+  $("run").disabled = false;
+}
+
 function start(exports) {
   rust = exports;
   [Q, MAX_PRODUCT, MAX_X, M, Q_NEG_INV, R2, FOLDS] = [0, 1, 2, 3, 4, 5, 6].map((id) => rust.ui_const(id));
@@ -164,6 +208,7 @@ function start(exports) {
   $("x").addEventListener("change", () => setX(x));
   for (const b of document.querySelectorAll("[data-add]")) b.addEventListener("click", () => setX(x + Number(b.dataset.add)));
   for (const b of document.querySelectorAll("[data-x]")) b.addEventListener("click", () => setX(Number(b.dataset.x)));
+  $("run").addEventListener("click", sweep);
   // index.html#11075583 opens with that value
   const wanted = Number(location.hash.slice(1));
   setX(Number.isInteger(wanted) && wanted > 0 ? wanted : x);
