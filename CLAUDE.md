@@ -28,6 +28,6 @@ by ML-KEM (FIPS 203).
 - Educational only, not for real security.
 
 ## Status
-Stages 1 and 2 done (23 Dec 2026). The Rust model is exhaustively tested for x = 0 to 11,075,584.
-Finding: five folds are enough for shift-and-add on that range.
-Next: stage 3, SystemVerilog.
+Stages 1 to 3 done (23 Dec 2026): Rust model exhaustively tested for x = 0 to 11,075,584, and
+SystemVerilog for five designs at three pipeline depths.
+Next: stage 4, exhaustive check of the RTL.

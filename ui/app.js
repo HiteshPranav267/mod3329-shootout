@@ -166,8 +166,9 @@ async function sweep() {
   $("progress").hidden = false;
   const total = MAX_PRODUCT + 1;
   const rows = SWEEP.map(() => ({ wrong: 0, corrected: 0, bars: [] }));
-  for (let from = 0; from < total; from += CHUNK) {
-    const to = Math.min(from + CHUNK, total);
+  for (let from = 0, to; from < total; from = to) {
+    // The last chunk takes the one input left over (169 × 65,536 + 1 inputs in all).
+    to = from + 2 * CHUNK > total ? total : from + CHUNK;
     rows.forEach((row, m) => {
       row.wrong += rust.ui_check(m, from, to, 0);
       const corrected = rust.ui_check(m, from, to, 1);
@@ -183,7 +184,7 @@ async function sweep() {
   $("sweep-table").innerHTML =
     "<tr><th>Method</th><th>Wrong</th><th>Needed correction</th><th>How often, from x = 0 to 11,075,584</th></tr>" +
     rows.map((r, m) => {
-      const bars = r.bars.map((h, i) => `<rect x="${i * 2}" y="${40 - 40 * h}" width="2" height="${40 * h}"/>`).join("");
+      const bars = r.bars.map((h, i) => `<rect x="${i * 2}" y="${40 - 40 * h}" width="2.05" height="${40 * h}"/>`).join("");
       const share = (100 * r.corrected / total).toFixed(1);
       return `<tr><td>${SWEEP[m][0]}<small>${SWEEP[m][1]}</small></td><td>${r.wrong}</td><td>${dec(r.corrected)}<small>${share}%</small></td>
         <td><svg class="bars" viewBox="0 0 340 40" preserveAspectRatio="none" fill="#b3201d" role="img" aria-label="${share}% of inputs needed a correction">${bars}</svg></td></tr>`;

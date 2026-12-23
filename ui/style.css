@@ -88,6 +88,18 @@ td { font-family: var(--digits); }
 td:first-child { font-family: inherit; }
 td small { display: block; color: var(--soft); }
 .bars { display: block; width: 340px; height: 40px; background: #fff; }
+/* the pipeline: registers joined by logic */
+label.small { font-size: 16px; }
+select { padding: 6px 8px; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 0; }
+#pipeline { display: flex; align-items: stretch; margin-top: 16px; }
+.reg { flex: 1 1 0; min-width: 0; padding: 8px 10px; background: #fff; border: 1px solid var(--ink); border-left-width: 6px; }
+.reg.empty { color: var(--gone); background: transparent; border-color: var(--rule); }
+.reg h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.reg dl { margin: 0; }
+.reg dt { font-size: 13px; }
+.reg dd { margin: 0 0 4px; font: 18px/1.3 var(--digits); }
+.reg .owner { margin: 6px 0 0; font-size: 13px; border-top: 1px solid var(--rule); padding-top: 4px; }
+.logic { flex: 0 0 104px; align-self: center; padding: 4px 6px 0; font-size: 13px; text-align: center; border-top: 2px solid var(--ink); }
 footer { margin-top: 16px; font-size: 14px; color: var(--soft); }
 
 @media (max-width: 1280px) { #sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -95,4 +107,7 @@ footer { margin-top: 16px; font-size: 14px; color: var(--soft); }
   body { padding: 14px; }
   #sheet { grid-template-columns: minmax(0, 1fr); }
   .bits button { width: 24px; }
+  #pipeline { flex-direction: column; }
+  .reg { border-left-width: 1px; border-top-width: 6px; }
+  .logic { flex: none; align-self: stretch; margin-left: 24px; padding: 8px; text-align: left; border-top: 0; border-left: 2px solid var(--ink); }
 }

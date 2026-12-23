@@ -220,3 +220,65 @@ case or it does not compile.
    *Nothing yet. The RTL needs its own check, which is stage 4.*
 
 </details>
+
+# Stage 3: the SystemVerilog
+
+## One interface for all
+
+    x -> [input register] -> logic, with PIPE - 1 cuts inside -> [output register] -> r
+
+[rtl/reducer.sv](../rtl/reducer.sv) holds the registers at both ends and the valid bits, so
+they are identical for every design. Only the core in the middle changes. A new x can go in every clock and
+its answer appears PIPE + 1 clock edges later.
+
+## What a pipeline cut does
+
+A clock period has to be longer than the slowest path between two registers. Put a register
+in the middle of that path and each half is shorter, so the clock can run faster. The answer
+takes one more clock to come out, but a new one still comes out every clock.
+
+**Small example.** Barrett with PIPE = 3, as recorded from the RTL:
+
+| Clock | Input register | Cut 1: quotient | Cut 2: before correction | Output |
+|---|---|---|---|---|
+| 1 | 5,000,000 | | | |
+| 2 | 11,075,583 | 1501 | | |
+| 3 | 1,000,000 | 3326 | 3171 | |
+| 4 | (gap) | 300 | 3329 | 3171 |
+
+5,000,000 moves one column right each clock while the next inputs follow behind it.
+
+`cut.sv` is either a register or a plain wire, chosen by a parameter, so one file covers all
+three pipeline options.
+
+## Things hardware can do that the Rust model did not
+
+- **Barrett, 13-bit subtraction.** x − quotient × 3329 is always below 6658, which fits in 13
+  bits. Subtraction never sends anything from high bits to low bits, so the low 13 bits of
+  each side are enough. Same idea in decimal: to get 5234 − 5228 when you know the answer is
+  a single digit, 14 − 8 = 6 is all you need.
+- **Montgomery, do not add what is always zero.** The low 16 bits of the sum are always 0, so
+  only their carry matters. The carry is 1 unless both halves were already 0.
+  Decimal: 23 + 7 = 30. Knowing the last digit becomes 0, just add the carry to the 2.
+- **Montgomery, no correction after pass 1.** Its result is at most 3497 without one, and pass
+  2 accepts far larger inputs than 3497 × 1353.
+- **Shift and add, five folds, not six.** From stage 2.
+
+## A fairness problem with plain %
+
+`%` is one operator, so there is nowhere inside it to put a register. The PIPE = 2 and 3
+versions only have extra registers after it. That is what you get if you write `%` and leave
+the rest to a tool that does not move registers.
+
+<details><summary>Check yourself: stage 3</summary>
+
+1. What gets better and what gets worse when a cut is added?
+   *The clock can be faster. The answer arrives one clock later and there are more flip-flops.
+   One answer per clock stays the same.*
+2. Why is there no reset on the data registers?
+   *The valid bits are reset, and data is ignored until its valid bit is 1.*
+3. Why do 13 bits suffice for Barrett's subtraction although x has 24?
+   *The result is known to be below 2^13, and low bits of a subtraction do not depend on
+   high bits.*
+
+</details>

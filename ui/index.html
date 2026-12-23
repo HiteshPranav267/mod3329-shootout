@@ -48,11 +48,36 @@
   <div class="scroll"><table id="sweep-table" hidden></table></div>
 </section>
 
+<section class="block" id="clock">
+  <h2>Step the clock</h2>
+  <p>The same methods as hardware. A new x goes in on every clock, and each register holds a
+     different x at the same moment. These values were recorded from a simulation of the
+     SystemVerilog, so this part replays a fixed list of inputs.</p>
+  <div class="row">
+    <label class="small" for="design">Design</label>
+    <select id="design">
+      <option value="0">Plain %</option>
+      <option value="1" selected>Barrett</option>
+      <option value="2">Montgomery, two passes</option>
+      <option value="3">Shift and add</option>
+      <option value="4">Montgomery, one pass</option>
+    </select>
+    <label class="small" for="pipe">Pipeline stages</label>
+    <select id="pipe"><option>1</option><option>2</option><option selected>3</option></select>
+    <button type="button" id="back">Previous clock</button>
+    <button type="button" id="next">Next clock</button>
+    <span id="clock-count" aria-live="polite"></span>
+  </div>
+  <div id="pipeline"></div>
+</section>
+
 <footer>
-  <p>Every number here comes from the Rust model, compiled to WebAssembly. Grey bits are
+  <p>The worked columns and the input check run the Rust model, compiled to WebAssembly. Grey bits are
      the ones a shift throws away. Educational only, not for real security.</p>
 </footer>
 <script src="model.js"></script>
+<script src="rtl_trace.js"></script>
 <script src="app.js"></script>
+<script src="pipeline.js"></script>
 </body>
 </html>
