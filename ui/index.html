@@ -1,8 +1,47 @@
-<!doctype html><meta charset="utf-8"><title>t</title><p id="out">loading</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>x mod 3329, four ways</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>x mod 3329, four ways</h1>
+  <p>Change x and follow each circuit's arithmetic line by line. A red box marks the one
+     subtraction some methods need at the end.</p>
+</header>
+
+<section class="input" aria-label="Choose x">
+  <div class="row">
+    <label for="x">x =</label>
+    <input id="x" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="note">
+    <button type="button" data-add="-1">&minus;1</button>
+    <button type="button" data-add="1">+1</button>
+    <button type="button" data-add="-3329">&minus;3329</button>
+    <button type="button" data-add="3329">+3329</button>
+  </div>
+  <input id="slider" type="range" min="0" step="1" aria-label="x as a slider">
+  <div id="bits" class="bits" role="group" aria-label="The 24 bits of x. Arrow keys move, Space flips."></div>
+  <p id="note"></p>
+  <div class="row examples">
+    <span>Try:</span>
+    <button type="button" data-x="5000000">5,000,000 <small>worked in the notes</small></button>
+    <button type="button" data-x="11075583">11,075,583 <small>needs corrections</small></button>
+    <button type="button" data-x="11075584">11,075,584 <small>3328 × 3328</small></button>
+    <button type="button" data-x="3328">3328 <small>already reduced</small></button>
+  </div>
+</section>
+
+<p id="answer" aria-live="polite">Loading the Rust model&hellip;</p>
+<main id="sheet"></main>
+
+<footer>
+  <p>Every number here comes from the Rust model, compiled to WebAssembly. Grey bits are
+     the ones a shift throws away. Educational only, not for real security.</p>
+</footer>
 <script src="model.js"></script>
-<script>
-const bytes = Uint8Array.from(atob(MODEL_WASM), c => c.charCodeAt(0));
-WebAssembly.instantiate(bytes).then(({ instance }) => {
-  document.getElementById("out").textContent = "2+3=" + instance.exports.ui_add(2, 3);
-});
-</script>
+<script src="app.js"></script>
+</body>
+</html>
