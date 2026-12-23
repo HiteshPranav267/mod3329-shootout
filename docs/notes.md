@@ -342,6 +342,79 @@ The third bug only shows when the low 16 bits of x are all zero. That is 170 inp
 
 </details>
 
+# Stage 5: area and speed on SKY130
+
+## What the two tools do
+
+- **Yosys** (synthesis) turns the SystemVerilog into real SKY130 cells: NAND gates, adders,
+  flip-flops. Adding up their sizes gives the area.
+- **OpenSTA** (static timing analysis) adds up the delay along every path from one flip-flop to
+  the next, with no simulation. The slowest path decides the shortest clock period.
+
+**Worked example, from the fastest 3-stage Barrett**
+([full report](../results/stage5_reports/fast_m1_p3_t1000.tt.rpt)):
+
+    clock edge to flip-flop output      0.40 ns
+    24 gates                            2.26 ns
+    setup time of the next flip-flop    0.11 ns
+    shortest period                     2.77 ns  ->  1000 / 2.77 = 361 MHz
+
+The report itself says "slack −1.77, VIOLATED", because the target was 1 ns. The shortest
+period is the target minus the slack: 1.00 − (−1.77) = 2.77.
+
+## How the comparison was made
+
+Same library, same scripts, same constraints for all 15 designs. Each one was synthesized with
+two recipes (one for speed, one for area) at 12 clock targets from 1 to 20 ns, and every netlist
+was timed. That gives 24 netlists per design to choose from.
+
+- Library: SKY130 HD, version 8afc8346. Tools: Yosys 0.62, OpenSTA 2.7.0, LibreLane 3.0.19 image.
+- **tt** is a typical chip at 25 °C and 1.80 V. **ss** is a slow chip at 100 °C and 1.60 V. A real
+  product has to meet its clock in the slow case, and it is about half as fast.
+- These are **post-synthesis** numbers. Wires have no delay yet and the clock is ideal.
+
+Run `sh syn/run.sh`, then `cargo run --bin table` in `model/`. The full results are in
+[stage5_table.md](../results/stage5_table.md) and [stage5_sweep.csv](../results/stage5_sweep.csv).
+
+## Were the gates still right?
+
+The synthesized gates are a new circuit, so the 30 netlists behind the table (fastest and
+smallest of each design) went through the exhaustive test again. 0 wrong,
+[output](../results/stage5_netlist_check.txt).
+
+## What it shows
+
+- **Barrett is the fastest and usually the smallest** of the four that return x mod 3329. The
+  others need a longer chain of additions, one after another.
+- **Plain % does not get faster with more stages** (91, 91, 90 MHz) but does get bigger. The extra
+  registers cannot go inside the divider. It is the smallest only if about 50 MHz is enough.
+- **Shift and add loses**, although it has no multiplier. Each fold needs the finished result of
+  the one before, so there are five full additions in a row, with a carry in each.
+- **One Montgomery pass is smaller than Barrett**, about 23% at 200 MHz, but gives x / 2^16. Two passes, to
+  get plain x mod 3329, cost the most area of all.
+- **Recoding constants matters more than expected.** Writing 5039 as five shifted copies instead
+  of using `*` made Barrett 35 to 39% smaller and 22 to 35% faster.
+
+## Two mistakes worth remembering
+
+- The first sweep gave the same area for every clock target. Yosys only fills in the target when
+  the recipe is passed inline, not when it is in a file, so the target did nothing. The clue was
+  two columns of the table being identical. The table tool now refuses such data.
+- The default recipe made Barrett look 40% slower than it needs to be. A comparison also depends
+  on the tool being used well.
+
+<details><summary>Check yourself: stage 5</summary>
+
+1. The report says the slack is −1.77 ns with a 1 ns target. How fast can the design run?
+   *Its shortest period is 1 + 1.77 = 2.77 ns, so 361 MHz.*
+2. Why does plain % not speed up with three stages?
+   *All of the divider still sits between two registers. The added registers come after it.*
+3. Why are the ss numbers about half the tt ones?
+   *Slow transistors, low voltage and high temperature all add gate delay. The netlist is
+   the same.*
+
+</details>
+
 # Stage 6: a proof about the Barrett RTL
 
 ## The Rattle proof is not done yet

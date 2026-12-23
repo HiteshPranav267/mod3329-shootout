@@ -1,0 +1,15 @@
+recoded/fast/m0_p1_t1000 recoded/small/m0_p1_t20000
+recoded/fast/m0_p2_t3000 recoded/small/m0_p2_t20000
+recoded/fast/m0_p3_t1000 recoded/small/m0_p3_t20000
+recoded/fast/m1_p1_t1000 recoded/small/m1_p1_t11000
+recoded/fast/m1_p2_t1000 recoded/small/m1_p2_t5000
+recoded/fast/m1_p3_t1000 recoded/small/m1_p3_t11000
+recoded/fast/m2_p1_t5000 recoded/small/m2_p1_t15000
+recoded/fast/m2_p2_t2000 recoded/small/m2_p2_t11000
+recoded/fast/m2_p3_t1000 recoded/small/m2_p3_t11000
+recoded/fast/m3_p1_t2000 recoded/small/m3_p1_t20000
+recoded/fast/m3_p2_t1000 recoded/small/m3_p2_t11000
+recoded/fast/m3_p3_t1000 recoded/small/m3_p3_t11000
+recoded/fast/m4_p1_t2500 recoded/small/m4_p1_t11000
+recoded/fast/m4_p2_t1000 recoded/small/m4_p2_t15000
+recoded/fast/m4_p3_t2000 recoded/small/m4_p3_t5000

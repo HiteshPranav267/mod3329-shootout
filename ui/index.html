@@ -71,6 +71,27 @@
   <div id="pipeline"></div>
 </section>
 
+<section class="block" id="compare">
+  <h2>Which one would you build?</h2>
+  <p>Set the clock speed your chip needs. The table shows the smallest version of each design
+     that keeps up. Speed costs area, so the answer can change as you move the slider. These are
+     synthesis results for SKY130 before layout, so real wires would make all of them slower.</p>
+  <div class="row">
+    <label class="small" for="mhz">Clock needed</label>
+    <input type="range" id="mhz" min="25" max="400" step="5" value="200">
+    <span id="mhz-out"></span>
+    <label class="small" for="corner">Conditions</label>
+    <select id="corner"><option value="4">typical: tt, 25 °C, 1.80 V</option><option value="5">worst: ss, 100 °C, 1.60 V</option></select>
+  </div>
+  <p id="compare-answer" aria-live="polite"></p>
+  <div class="side">
+    <div class="scroll"><table id="compare-table"></table></div>
+    <div class="scroll chart"><svg id="compare-chart" viewBox="0 0 760 340" role="img" aria-label="Smallest area of each method against the clock speed it has to reach"></svg></div>
+  </div>
+  <p><small>* One Montgomery pass returns x ÷ 2<sup>16</sup> mod 3329, not x mod 3329, so it is not
+     counted when picking the smallest.</small></p>
+</section>
+
 <section class="block" id="breaks">
   <h2>Break it on purpose</h2>
   <p>A test that cannot fail proves nothing. Each row is a bug put into a copy of the
@@ -98,5 +119,7 @@
 <script src="rtl_trace.js"></script>
 <script src="app.js"></script>
 <script src="pipeline.js"></script>
+<script src="results.js"></script>
+<script src="compare.js"></script>
 </body>
 </html>

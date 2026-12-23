@@ -1,0 +1,62 @@
+Startpoint: _1200_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _1157_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock clk (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                  0.00    0.00    0.00 ^ _1200_/CLK (sky130_fd_sc_hd__dfxtp_1)
+     5    0.01    0.20    0.69    0.69 ^ _1200_/Q (sky130_fd_sc_hd__dfxtp_1)
+     2    0.00    0.07    0.13    0.82 v _0751_/Y (sky130_fd_sc_hd__inv_1)
+     2    0.01    0.13    0.14    0.96 ^ _0773_/Y (sky130_fd_sc_hd__nand2_1)
+     3    0.01    0.14    0.16    1.13 v _0778_/Y (sky130_fd_sc_hd__nand3_2)
+     1    0.00    0.08    0.11    1.24 ^ _0791_/Y (sky130_fd_sc_hd__nand2_1)
+     2    0.00    0.05    0.08    1.32 v _0792_/Y (sky130_fd_sc_hd__inv_1)
+     3    0.01    0.09    0.48    1.80 v _0797_/X (sky130_fd_sc_hd__or2_4)
+     2    0.00    0.09    0.11    1.91 ^ _0802_/Y (sky130_fd_sc_hd__nand3_2)
+     2    0.00    0.08    0.12    2.03 v _0803_/Y (sky130_fd_sc_hd__nand2_1)
+     1    0.00    0.12    0.48    2.51 v _0826_/X (sky130_fd_sc_hd__or2_1)
+     2    0.01    0.10    0.14    2.65 ^ _0827_/Y (sky130_fd_sc_hd__nand3_2)
+     3    0.01    0.16    0.17    2.83 v _0847_/Y (sky130_fd_sc_hd__nand3_2)
+     1    0.00    0.08    0.13    2.96 ^ _0848_/Y (sky130_fd_sc_hd__nand2_2)
+     4    0.01    0.11    0.13    3.09 v _0863_/Y (sky130_fd_sc_hd__nand2_2)
+     1    0.00    0.09    0.11    3.20 ^ _0864_/Y (sky130_fd_sc_hd__nand2_2)
+     5    0.01    0.12    0.14    3.33 v _0880_/Y (sky130_fd_sc_hd__nand2_2)
+     1    0.00    0.11    0.13    3.46 ^ _0881_/Y (sky130_fd_sc_hd__nand2_1)
+     5    0.01    0.13    0.16    3.62 v _0893_/Y (sky130_fd_sc_hd__nand2_2)
+     1    0.00    0.08    0.12    3.74 ^ _0927_/Y (sky130_fd_sc_hd__nand2_2)
+     4    0.01    0.11    0.13    3.87 v _0943_/Y (sky130_fd_sc_hd__nand2_2)
+     1    0.00    0.09    0.11    3.98 ^ _0953_/Y (sky130_fd_sc_hd__nand2_2)
+     4    0.01    0.12    0.14    4.11 v _0970_/Y (sky130_fd_sc_hd__nand2_2)
+     1    0.00    0.09    0.11    4.22 ^ _0980_/Y (sky130_fd_sc_hd__nand2_2)
+     5    0.01    0.12    0.14    4.36 v _0995_/Y (sky130_fd_sc_hd__nand2_2)
+     1    0.00    0.11    0.13    4.49 ^ _1005_/Y (sky130_fd_sc_hd__nand2_1)
+     4    0.01    0.10    0.13    4.62 v _1020_/Y (sky130_fd_sc_hd__nand2_2)
+     2    0.00    0.13    0.14    4.76 ^ _1024_/Y (sky130_fd_sc_hd__nand3_1)
+     4    0.01    0.31    0.33    5.09 v _1025_/Y (sky130_fd_sc_hd__nand3_1)
+     3    0.01    0.13    0.23    5.32 ^ _1029_/Y (sky130_fd_sc_hd__nand3_2)
+     2    0.00    0.11    0.14    5.46 v _1030_/Y (sky130_fd_sc_hd__nand2_1)
+     3    0.01    0.13    0.15    5.61 ^ _1050_/Y (sky130_fd_sc_hd__nand2_1)
+     1    0.01    0.26    0.29    5.89 v _1095_/Y (sky130_fd_sc_hd__nand3_1)
+     9    0.03    0.35    0.46    6.36 ^ _1109_/Y (sky130_fd_sc_hd__a21oi_4)
+     2    0.01    0.29    0.35    6.71 v _1123_/Y (sky130_fd_sc_hd__nand4_1)
+     1    0.00    0.12    0.20    6.91 ^ _1125_/Y (sky130_fd_sc_hd__nand2_1)
+     1    0.00    0.05    0.09    6.99 v _1127_/Y (sky130_fd_sc_hd__nand2_2)
+                  0.05    0.00    6.99 v _1157_/D (sky130_fd_sc_hd__dfxtp_1)
+                                  6.99   data arrival time
+
+                  0.00    1.00    1.00   clock clk (rise edge)
+                          0.00    1.00   clock network delay (ideal)
+                          0.00    1.00   clock reconvergence pessimism
+                                  1.00 ^ _1157_/CLK (sky130_fd_sc_hd__dfxtp_1)
+                         -0.28    0.72   library setup time
+                                  0.72   data required time
+-----------------------------------------------------------------------------
+                                  0.72   data required time
+                                 -6.99   data arrival time
+-----------------------------------------------------------------------------
+                                 -6.27   slack (VIOLATED)
+
+

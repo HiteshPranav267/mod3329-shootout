@@ -1,0 +1,13 @@
+{
+  "DESIGN_NAME": "reducer",
+  "VERILOG_FILES": "dir::src/*.sv",
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 4.0,
+  "SYNTH_PARAMETERS": ["METHOD=1", "PIPE=3"],
+  "SYNTH_STRATEGY": "DELAY 1",
+  "FP_CORE_UTIL": 45,
+  "PDN_VPITCH": 25,
+  "PDN_HPITCH": 25,
+  "PDN_VOFFSET": 5,
+  "PDN_HOFFSET": 5
+}

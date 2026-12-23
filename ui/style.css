@@ -88,6 +88,16 @@ td { font-family: var(--digits); }
 td:first-child { font-family: inherit; }
 td small { display: block; color: var(--soft); }
 .bars { display: block; width: 340px; height: 40px; background: #fff; }
+/* comparing the synthesized designs */
+#mhz { width: 260px; margin: 0; }
+#mhz-out { min-width: 17em; }
+#compare-answer { font-size: 20px; }
+.side { display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: flex-start; }
+.chart { flex: 1 1 420px; min-width: 0; max-width: 820px; }
+#compare-chart { display: block; width: 100%; min-width: 600px; font-size: 13px; fill: var(--ink); }
+td.win { color: #fff; background: var(--ink); padding-left: 8px; }
+td.slow { color: var(--gone); }
+
 /* the pipeline: registers joined by logic */
 label.small { font-size: 16px; }
 select { padding: 6px 8px; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--rule); border-radius: 0; }
@@ -107,6 +117,7 @@ footer { margin-top: 16px; font-size: 14px; color: var(--soft); }
   body { padding: 14px; }
   #sheet { grid-template-columns: minmax(0, 1fr); }
   .bits button { width: 24px; }
+  th, td { padding-right: 8px; font-size: 14px; white-space: normal; }
   #pipeline { flex-direction: column; }
   .reg { border-left-width: 1px; border-top-width: 6px; }
   .logic { flex: none; align-self: stretch; margin-left: 24px; padding: 8px; text-align: left; border-top: 0; border-left: 2px solid var(--ink); }

@@ -1,0 +1,60 @@
+
+21. Printing statistics.
+
+=== reducer ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+      975        - wires
+     1127        - wire bits
+       14        - public wires
+      166        - public wire bits
+        6        - ports
+       40        - port bits
+     1081 6.59E+03 cells
+        1    7.507   sky130_fd_sc_hd__a21boi_0
+        1    7.507   sky130_fd_sc_hd__a21boi_1
+        1   11.261   sky130_fd_sc_hd__a21boi_2
+        1    7.507   sky130_fd_sc_hd__a21o_1
+       33  165.158   sky130_fd_sc_hd__a21oi_1
+        1   16.266   sky130_fd_sc_hd__a21oi_4
+        2   17.517   sky130_fd_sc_hd__a22o_1
+        1    6.256   sky130_fd_sc_hd__a31oi_1
+        1    10.01   sky130_fd_sc_hd__a32o_1
+       74 1.48E+03   sky130_fd_sc_hd__dfxtp_1
+      167  626.851   sky130_fd_sc_hd__inv_1
+       32  120.115   sky130_fd_sc_hd__inv_2
+        3   30.029   sky130_fd_sc_hd__maj3_1
+      329 1.23E+03   sky130_fd_sc_hd__nand2_1
+       44  275.264   sky130_fd_sc_hd__nand2_2
+        8   90.086   sky130_fd_sc_hd__nand2_4
+       77   385.37   sky130_fd_sc_hd__nand3_1
+       21  210.202   sky130_fd_sc_hd__nand3_2
+        4   70.067   sky130_fd_sc_hd__nand3_4
+        8   60.058   sky130_fd_sc_hd__nand3b_1
+        6   37.536   sky130_fd_sc_hd__nand4_1
+       87  326.563   sky130_fd_sc_hd__nor2_1
+        2   12.512   sky130_fd_sc_hd__nor2_2
+        1   11.261   sky130_fd_sc_hd__nor2_4
+        1    5.005   sky130_fd_sc_hd__nor3_1
+        1    7.507   sky130_fd_sc_hd__o211ai_1
+        1    7.507   sky130_fd_sc_hd__o21a_1
+       35  175.168   sky130_fd_sc_hd__o21ai_0
+        2    10.01   sky130_fd_sc_hd__o21ai_1
+        4   35.034   sky130_fd_sc_hd__o21ai_2
+        1    7.507   sky130_fd_sc_hd__o21bai_1
+        1    6.256   sky130_fd_sc_hd__o22ai_1
+        1    7.507   sky130_fd_sc_hd__o31ai_1
+        2   12.512   sky130_fd_sc_hd__or2_0
+        3   18.768   sky130_fd_sc_hd__or2_1
+       26  162.656   sky130_fd_sc_hd__or2_2
+        1    6.256   sky130_fd_sc_hd__or3_1
+       35  306.544   sky130_fd_sc_hd__xnor2_1
+        6   97.594   sky130_fd_sc_hd__xnor2_2
+       54  472.954   sky130_fd_sc_hd__xor2_1
+        2   32.531   sky130_fd_sc_hd__xor2_2
+
+   Chip area for module '\reducer': 6592.572800
+     of which used for sequential elements: 1481.420800 (22.47%)
+
