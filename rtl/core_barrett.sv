@@ -9,7 +9,7 @@ module core_barrett #(
 );
   // Step 1: estimate the quotient. Largest product is 55,809,867,776, 36 bits.
   logic [35:0] product;
-  assign product = 36'(x) * 36'd5039;
+  mul_const #(.C(5039), .IN(24), .OUT(36)) u_5039 (.a(x), .p(product));
 
   // Carry the quotient and x forward. Only the low 13 bits of x are needed, see below.
   logic [11:0] quotient;
@@ -20,8 +20,8 @@ module core_barrett #(
   // Step 2: x - quotient * 3329. The true answer is below 6658, so it fits in 13 bits,
   // and subtraction never lets high bits affect low ones. 13-bit arithmetic is enough.
   logic [12:0] multiple, rough, rough_s3;
-  assign multiple = 13'(quotient) * 13'd3329;
-  assign rough    = x_low - multiple;
+  mul_const #(.C(3329), .IN(12), .OUT(13)) u_3329 (.a(quotient), .p(multiple));
+  assign rough = x_low - multiple;
 
   cut #(.W(13), .ON(PIPE >= 3)) c2 (.clk, .d(rough), .q(rough_s3));
 

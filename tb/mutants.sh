@@ -20,7 +20,7 @@ mutant() {
   sed -n 1p "$B/$1/log"
 }
 
-mutant reciprocal_one_too_small core_barrett.sv    "s/36'd5039/36'd5038/"
+mutant reciprocal_one_too_small mul_const.sv       "s/- (w << 4) - w;/- (w << 4) - (w << 1);/"
 mutant carry_forgotten          mont_add.sv        "s/ + 12'(low_nonzero)//"
 mutant carry_always_added       mont_add.sv        "s/12'(low_nonzero)/12'd1 + (12'd0 \& 12'(low_nonzero))/"
 mutant fold_wire_too_narrow     core_fold.sv       "s/logic \[16:0\] v3, v3_q/logic [15:0] v3, v3_q/; s/OUT(17)/OUT(16)/; s/IN(17)/IN(16)/; s/W(17)/W(16)/"

@@ -6,7 +6,7 @@ module mont_add (
     output logic [11:0] y
 );
   logic [27:0] multiple;
-  assign multiple = 28'(m) * 28'd3329;
+  mul_const #(.C(3329), .IN(16), .OUT(28)) u_3329 (.a(m), .p(multiple));
   // The low 16 bits of the sum are always zero, so there is no need to add them.
   // They still send a carry up, except when both halves were already zero.
   assign y = 12'(high) + multiple[27:16] + 12'(low_nonzero);

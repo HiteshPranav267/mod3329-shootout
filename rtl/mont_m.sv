@@ -3,6 +3,7 @@ module mont_m (
     input  logic [15:0] low,
     output logic [15:0] m
 );
-  assign m = low * 16'd3327;  // 16-bit result, so the "mod 2^16" is free
+  // Keeping only 16 bits is the "mod 2^16", for free.
+  mul_const #(.C(3327), .IN(16), .OUT(16)) u_3327 (.a(low), .p(m));
 endmodule
 

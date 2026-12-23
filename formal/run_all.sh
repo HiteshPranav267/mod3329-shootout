@@ -18,8 +18,8 @@ sby -f -d "$B/cover3" formal/barrett.sby cover3 > "$B/cover3.log"
 # The same proof on a copy with the reciprocal one too small. It must find a wrong answer.
 mkdir -p "$B/broken"
 cp -r rtl formal "$B/broken/"
-sed -i "s/36'd5039/36'd5038/" "$B/broken/rtl/core_barrett.sv"
-if cmp -s rtl/core_barrett.sv "$B/broken/rtl/core_barrett.sv"; then echo "broken copy is not broken"; exit 1; fi
+sed -i "s/- (w << 4) - w;/- (w << 4) - (w << 1);/" "$B/broken/rtl/mul_const.sv"
+if cmp -s rtl/mul_const.sv "$B/broken/rtl/mul_const.sv"; then echo "broken copy is not broken"; exit 1; fi
 if (cd "$B/broken" && sby -f -d out formal/barrett.sby pipe1) > "$B/broken.log"; then
   echo "the proof did not notice the broken design"; exit 1
 fi

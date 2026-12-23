@@ -263,6 +263,21 @@ three pipeline options.
 - **Montgomery, no correction after pass 1.** Its result is at most 3497 without one, and pass
   2 accepts far larger inputs than 3497 × 1353.
 - **Shift and add, five folds, not six.** From stage 2.
+- **Constant multiplies, fewer copies.** Multiplying by a constant is adding shifted copies, one
+  per 1 bit. In decimal, 7 × 99 is easier as 7 × 100 − 7 than as nine 7s and nine 70s. The same
+  trick here: 5039 has nine 1 bits, but 4096 + 1024 − 64 − 16 − 1 is only five copies.
+
+  | Constant | Copies as plain binary | With subtraction |
+  |---|---|---|
+  | 5039 | 9 | 5 |
+  | 3327 | 10 | 4 (4096 − 512 − 256 − 1) |
+  | 3329 | 4 | 4, no gain |
+  | 1353 | 5 | 5, no gain |
+
+  The first version of this RTL used a plain `*`. That was unfair: shift-and-add had been
+  tuned by hand and the others had not. Yosys does not do this rewrite by itself. Defining
+  `PLAIN_MUL` brings the `*` back, so stage 5 can measure the difference. Both pass the
+  exhaustive test. See [rtl/mul_const.sv](../rtl/mul_const.sv).
 
 ## A fairness problem with plain %
 

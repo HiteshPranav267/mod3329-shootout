@@ -20,7 +20,7 @@ module core_montgomery #(
 
   // Cancel the extra factor. At most 3497 * 1353 = 4,731,441, 23 bits.
   logic [22:0] scaled;
-  assign scaled = 23'(y1_q) * 23'd1353;
+  mul_const #(.C(1353), .IN(12), .OUT(23)) u_1353 (.a(y1_q), .p(scaled));
 
   // Pass 2
   logic [15:0] m2, m2_q;

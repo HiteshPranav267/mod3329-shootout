@@ -9,7 +9,3 @@ WRONG fold pipe 1: x = 9453316, valid 1 (want 1), r = 0, want remainder 2285
 caught      valid_one_clock_early: range 0 11075585: wrong 30
 WRONG plain pipe 1: x = 0, valid 1 (want 0), r = 0, want remainder 0
 ALL MUTANTS CAUGHT
-
-real	0m46.304s
-user	0m58.026s
-sys	0m8.212s

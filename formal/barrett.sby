@@ -17,7 +17,7 @@ prove: smtbmc bitwuzla
 cov: smtbmc bitwuzla
 
 [script]
-read -formal -sv cut.sv correct.sv core_plain.sv core_barrett.sv mont_m.sv mont_add.sv
+read -formal -sv cut.sv correct.sv mul_const.sv core_plain.sv core_barrett.sv mont_m.sv mont_add.sv
 read -formal -sv core_montgomery.sv core_mont_onepass.sv fold_step.sv core_fold.sv reducer.sv
 read -formal -sv barrett_formal.sv
 p1: hierarchy -top barrett_formal -chparam PIPE 1
@@ -26,6 +26,7 @@ p3: hierarchy -top barrett_formal -chparam PIPE 3
 prep -top barrett_formal
 
 [files]
+rtl/mul_const.sv
 rtl/cut.sv
 rtl/correct.sv
 rtl/core_plain.sv
