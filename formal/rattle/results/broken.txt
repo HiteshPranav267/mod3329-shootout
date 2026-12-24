@@ -1,0 +1,28 @@
+refused: reciprocal one too small
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+    goal returns, line 18
+refused: reciprocal one too big
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+    goal returns, line 18
+refused: shift by 23 instead of 24
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+    goal returns, line 18
+refused: correction misses a rest of exactly 3329
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+    goal returns, line 18
+refused: no correction at all
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+    goal returns, line 18
+refused: product kept in 32 bits
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+refused: false claim: works for every 32-bit x
+    error: `reduce` has goals that its tactic doesn't prove
+    --> src/main.rt:11
+    goal returns, line 18
+every mistake was refused

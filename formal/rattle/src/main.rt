@@ -1,0 +1,53 @@
+//! x mod 3329 without dividing: Barrett's method, the same steps as model/src/barrett.rs.
+//! 3329 is the prime of ML-KEM (FIPS 203).
+#![targets("x86_64-linux")]
+
+const Q: u32 = 3329;
+/// floor(2^24 / 3329)
+const M: u64 = 5039;
+
+/// The remainder for any 24-bit x. The largest product ML-KEM needs is 3328 * 3328 = 11,075,584.
+#[total]
+pub fn reduce(x: u32) -> u32
+    requires { x < 2 ^ 24 }
+    ensures { result ≡ x % 3329 }
+{
+    let product = x as u64 * M;
+    let quotient = (product >> 24) as u32; // exact, or 1 too small
+    let rest = x - quotient * Q;
+    if rest >= Q { rest - Q } else { rest }
+}
+
+/// How ML-KEM uses it: multiply two reduced numbers, then reduce the product.
+#[total]
+pub fn multiply(a: u32, b: u32) -> u32
+    requires { (a < 3329) × (b < 3329) }
+    ensures { result ≡ a * b % 3329 }
+{
+    reduce(a * b)
+}
+
+/// Mixes one answer into a running fingerprint (FNV-1a). Any changed answer changes the end result.
+fn mix(print: u64, answer: u32) -> u64 {
+    (print ^ answer as u64).wrapping_mul(0x100_0000_01b3)
+}
+
+/// Prints chosen answers, then a fingerprint of the answers for every 24-bit x.
+/// model/tests/rattle.rs works out the same from the Rust model and compares.
+#[unconfined]
+fn main() {
+    println!("reduce 0 {}", reduce(0));
+    println!("reduce 3328 {}", reduce(3328));
+    println!("reduce 3329 {}", reduce(3329));
+    println!("reduce 5000000 {}", reduce(5_000_000));
+    println!("reduce 11075583 {}", reduce(11_075_583));
+    println!("reduce 11075584 {}", reduce(11_075_584));
+    println!("reduce 16777215 {}", reduce(16_777_215));
+    let mut print: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut x: u32 = 0;
+    while x < 16_777_216 {
+        print = mix(print, reduce(x));
+        x += 1;
+    }
+    println!("all {} {}", x, print);
+}

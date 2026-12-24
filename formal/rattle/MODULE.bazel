@@ -1,0 +1,3 @@
+"""Barrett reduction mod 3329 in Rattle. The path to Rattle is given on the command line, see README.md."""
+
+bazel_dep(name = "rattle")

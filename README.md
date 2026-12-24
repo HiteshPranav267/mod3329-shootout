@@ -62,27 +62,32 @@ Page and model: Rust with the WebAssembly target (`rustup target add wasm32-unkn
     cargo run --bin build_ui                # then open ui/index.html
 
 Hardware, from the project folder. The first three need Verilator, SymbiYosys and Bitwuzla
-(all in OSS CAD Suite), the last two need Docker and SKY130.
+(all in OSS CAD Suite), the fourth needs Rattle, the last two need Docker and SKY130.
 
     sh tb/run_all.sh         # every input through the RTL
     sh tb/mutants.sh         # five deliberate bugs, all must be caught
     sh formal/run_all.sh     # proof of the Barrett RTL
+    RATTLE=/path/to/rattle/rattle bash formal/rattle/run.sh     # the Rattle proof, see formal/rattle/README.md
     sh syn/run.sh            # synthesis and timing, then: cd model && cargo run --bin table
     bash syn/layout/run.sh "1 2 3" "0 1 2 3 4"     # about 70 minutes, then: cargo run --bin layout_table
 
-## Proved, tested, and not done
+## Proved and tested
 
 | Claim | How | Covers |
 |---|---|---|
 | Barrett RTL returns x mod 3329 | **Proved** by a solver (SymbiYosys, Bitwuzla, k-induction) | every x up to 3328 × 3328, in any order, with any gaps and resets, for all three pipeline depths |
+| `reduce`, in a small Barrett program in [formal/rattle](formal/rattle), returns exactly x mod 3329 | **Proved** in [Rattle](https://github.com/anthropics/rattle), commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` | every x below 2^24. `reduce` also never overflows, never panics and always finishes |
 | All Rust methods are right | **Exhaustively tested** | all 11,075,585 values of x |
 | All 15 RTL designs are right | **Exhaustively tested** in Verilator | all 11,075,585 values of x, in increasing order |
 | The synthesized gates are right | **Exhaustively tested** in Verilator | same, for the fastest and smallest netlist of each design, and for all 15 netlists after layout |
 | Gaps and resets, all 15 designs | **Randomly tested** | 4 million clocks |
-| A Rattle proof of Barrett | **Not done yet** | waiting for a Rattle compiler, which needs about 32 GB of memory to build. Pinned to commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` |
 
-The solver proof is about the SystemVerilog. It is not a Rattle proof and says nothing about the
-Rust code. Logs are in [results](results).
+These are two separate proofs. The solver one is about the SystemVerilog. The Rattle one is about its own
+program, a port of the Rust Barrett code and not the same file. The two were compared by testing: a 64-bit fingerprint
+of the answers for all 16,777,216 values of x comes out the same (`cargo test --release --test rattle`).
+
+Both can fail. Rattle refuses all [seven planted mistakes](formal/rattle/results/broken.txt), including `>` in place of
+`>=`. The solver refuses 5038 in place of 5039, which is right for the first 9.7 million inputs. Logs are in [results](results).
 
 ## What I learned
 
@@ -100,4 +105,5 @@ Rust code. Logs are in [results](results).
 - Post-layout speeds include a 0.25 ns clock margin and a 5% derate. The pre-layout ones do not.
 - Inputs above 11,075,584 are out of range. Shift and add gives wrong answers from 13,086,299.
 - The pipeline cuts were placed by hand and are not perfectly balanced.
+- Rattle is an unmaintained research preview with known holes. Its proof trusts Rattle's proof checker and front end.
 - Educational only. Not for real security, and side channels were not studied.

@@ -439,18 +439,67 @@ and a clock tree, so all 15 final netlists went through every input again. 0 wro
 
 </details>
 
-# Stage 6: a proof about the Barrett RTL
+# Stage 6: two proofs of Barrett
 
-## The Rattle proof is not done yet
+## The Rattle proof: Barrett is right for every 24-bit x
 
-It is waiting for a Rattle compiler, which needs about 32 GB of memory to build. The version
-to use is pinned to commit 3237c1496bb7566637d2bacf51c67d8c984d4e56 of anthropics/rattle.
-No Rattle code has been written, because nothing here could check it.
+**A contract** is a promise written next to the function. `requires` is what the caller must
+make sure of, `ensures` is what the function gives back:
 
-## What was proved instead, with SymbiYosys
+    requires { x < 2 ^ 24 }
+    ensures  { result ≡ x % 3329 }
+
+In C++ these would be comments or asserts, checked for the one x you happen to run. In Rattle the
+program does not build until the promise is proved for every x.
+
+**The argument by hand,** with mod 7, two decimal digits and x below 100:
+
+    100 = 14 × 7 + 2           so 14 is slightly low, and the leftover is 2
+    x × 14 = q × 100 + low     q is the estimate, low is the two dropped digits
+
+    multiply the second line by 7, and use 14 × 7 = 98:
+    x × 98 = q × 700 + 7 × low
+    rest = x − 7 × q = (2 × x + 7 × low) / 100
+
+    2 × x is below 200 and 7 × low is below 700, so rest is below 9.
+
+A rest below 14 needs at most one subtraction of 7. The real numbers work the same way:
+
+    2^24 = 5039 × 3329 + 2385
+    rest = (2385 × x + 3329 × low) / 2^24,  below 2385 + 3329 = 5714, which is below 6658
+
+So rest is never negative, one subtraction of 3329 is enough, and the result is below 3329. Taking
+away multiples of 3329 does not change the remainder, so it must be x % 3329.
+
+**Who does the proof?** Rattle's automatic prover finds the steps, and a separate checker checks them.
+I wrote the code and the contract, and no proof steps. The text above is my explanation of why it is true, not a
+print-out of what the prover did.
+
+**It can fail.** `formal/rattle/break.sh` plants seven mistakes, and Rattle refuses all of them.
+A refusal alone could mean the prover gave up, so each mistake was also run in Rust to find an
+x where it is really wrong:
+
+| Mistake | First x with a wrong answer |
+|---|---|
+| 5038 instead of 5039 | 9,777,273 |
+| 5040 instead of 5039 | 19,973 |
+| shift by 23 | 1,665 |
+| `>` instead of `>=` | 3,329 |
+| no correction | 3,329 |
+| product kept in 32 bits | 852,346 |
+| claim made for every 32-bit x | 23,419,515 |
+
+5038 is the interesting one. It is right for the first 9.7 million inputs.
+
+**What it does not prove.** The Rattle program is a port of `model/src/barrett.rs`, a separate file.
+`model/tests/rattle.rs` links them by testing: the verified program runs all 16,777,216 inputs and
+prints one fingerprint of its answers, and the Rust model has to arrive at the same number. The proof
+says nothing about the SystemVerilog. That is the next section.
+
+## The proof about the circuit, with SymbiYosys
 
 This is an extra, and a different thing. It is a proof about the SystemVerilog, made by a
-solver (Bitwuzla). It is not a Rattle proof and says nothing about the Rust.
+solver (Bitwuzla). It is not a Rattle proof and says nothing about the Rust or the Rattle program.
 
 **Testing and proving.** A test runs the design on real values. A solver treats the inputs as
 unknowns and searches for any value that breaks the rule. If it can show there is none, the
@@ -498,5 +547,11 @@ Run `sh formal/run_all.sh`, [output](../results/stage6_formal.txt).
    guard against that.*
 3. Every x was already tested. What does the proof add?
    *All sequences: any order of inputs, with gaps and resets anywhere.*
+
+4. Rattle proved `reduce`. Why does `multiply` need its own `requires`?
+   *`reduce` only promises something for x below 2^24. With a and b below 3329, a × b is at most
+   11,075,584, so the promise applies, and the product also fits in 32 bits.*
+5. Both proofs are done. May I say "the Rust model is proved"?
+   *No. The Rattle program is proved and so is the circuit. The Rust model is tested on every input.*
 
 </details>
