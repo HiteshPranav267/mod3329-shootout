@@ -6,6 +6,8 @@ Four ways to compute x mod 3329 in hardware, compared on equal terms. 3329 is th
 ML-KEM (FIPS 203), the post-quantum key exchange standard, and every multiplication in it ends
 with this remainder.
 
+**[Try it in your browser](https://hiteshpranav267.github.io/mod3329-shootout/)**: change x and follow each method line by line.
+
 **Result: I would build Barrett with two pipeline stages.** After place and route in SKY130 it
 runs at 286 MHz in typical conditions, faster than every other method, and before layout it is
 the smallest correct design at 200 MHz.
