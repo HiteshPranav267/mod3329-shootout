@@ -36,6 +36,6 @@ by ML-KEM (FIPS 203).
 - Stage 6 done. Rattle (commit 3237c1496bb7566637d2bacf51c67d8c984d4e56) proves that a port of Barrett returns
   x % 3329 for every x below 2^24. See formal/rattle. Extra: SymbiYosys proof of the Barrett RTL at all three depths.
 - Stage 7 done. Choice: Barrett with two stages.
-- Defaults taken, not confirmed by Hitesh: Montgomery uses two passes in the comparison, with a
+- Settled 24 Dec (Hitesh left them to Claude): Montgomery uses two passes in the comparison, with a
   one-pass version as an extra row that returns x / 2^16 mod 3329. Shift and add uses five folds,
   which is only right up to 3328 * 3328. Constant multiplies are recoded as shifts and adds.
